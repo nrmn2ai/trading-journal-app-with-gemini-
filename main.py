@@ -16,10 +16,10 @@ class TradingJournalApp:
     def setup_page(self):
         self.page.title = "Trading Journal Pro"
         self.page.theme_mode = ft.ThemeMode.DARK
-        self.page.window_width = 1200
-        self.page.window_height = 800
-        self.page.window_min_width = 900
-        self.page.window_min_height = 600
+        self.page.window.width = 1200
+        self.page.window.height = 800
+        self.page.window.min_width = 900
+        self.page.window.min_height = 600
         self.page.padding = 0
         self.page.bgcolor = ft.Colors.GREY_900
 
@@ -122,7 +122,6 @@ class TradingJournalApp:
         self.symbol_field = ft.TextField(
             label="Symbol (e.g., AAPL, BTCUSDT)",
             width=200,
-            text_transform=ft.TextTransform.UPPERCASE,
             border_color=ft.Colors.AMBER,
             focused_border_color=ft.Colors.AMBER
         )
@@ -533,13 +532,11 @@ class TradingJournalApp:
         threading.Thread(target=run_analysis, daemon=True).start()
 
     def show_snackbar(self, message, color=ft.Colors.GREEN):
-        self.page.snack_bar = ft.SnackBar(
+        self.page.open(ft.SnackBar(
             content=ft.Text(message, color=ft.Colors.WHITE),
             bgcolor=color,
-            duration=3000
-        )
-        self.page.snack_bar.open = True
-        self.page.update()
+            duration=3000,
+        ))
 
 def main(page: ft.Page):
     app = TradingJournalApp(page)
