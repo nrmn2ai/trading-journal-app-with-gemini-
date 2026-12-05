@@ -1,21 +1,31 @@
-import google.generativeai as genai
 import os
-from typing import Optional, List
-import json
+from typing import List, Optional
+
+from google import genai
+from google.genai.errors import APIError
+
 
 class GeminiAnalyzer:
-    def __init__(self, api_key: str = None):
-        self.api_key = api_key or os.environ.get("GEMINI_API_KEY")
-        self.model = None
-        if self.api_key:
-            try:
-                genai.configure(api_key=self.api_key)
-                self.model = genai.GenerativeModel('gemini-1.5-flash')
-            except Exception as e:
-                print(f"Failed to initialize Gemini: {e}")
+    def __init__(self, api_key: Optional[str] = None):
+        api_key = api_key or os.environ.get("GEMINI_API_KEY")
+        self.client = genai.Client(api_key=api_key) if api_key else None
 
     def is_available(self) -> bool:
-        return self.model is not None
+        return self.client is not None
+
+    def _generate(self, prompt: str) -> str:
+        try:
+            response = self.client.models.generate_content(
+                model="gemini-3.1-flash-lite",
+                contents=prompt,
+            )
+            return response.text or "Gemini returned no text."
+        except APIError as error:
+            if error.code == 429:
+                return "❌ Gemini's request limit was reached. Please try again later."
+            return f"❌ Gemini could not complete the request (HTTP {error.code})."
+        except Exception:
+            return "❌ Could not connect to Gemini. Please try again."
 
     def analyze_trade(self, trade_data: dict) -> str:
         if not self.is_available():
@@ -44,11 +54,7 @@ class GeminiAnalyzer:
         Keep it concise and actionable.
         """
 
-        try:
-            response = self.model.generate_content(prompt)
-            return response.text
-        except Exception as e:
-            return f"❌ Error analyzing trade: {e}"
+        return self._generate(prompt)
 
     def analyze_portfolio(self, trades: List[dict], stats: dict) -> str:
         if not self.is_available():
@@ -82,11 +88,7 @@ class GeminiAnalyzer:
         Keep it structured and encouraging but honest.
         """
 
-        try:
-            response = self.model.generate_content(prompt)
-            return response.text
-        except Exception as e:
-            return f"❌ Error analyzing portfolio: {e}"
+        return self._generate(prompt)
 
     def suggest_strategy(self, symbol: str, market_condition: str = "") -> str:
         if not self.is_available():
@@ -104,11 +106,7 @@ class GeminiAnalyzer:
         Keep it practical and educational.
         """
 
-        try:
-            response = self.model.generate_content(prompt)
-            return response.text
-        except Exception as e:
-            return f"❌ Error getting strategy suggestion: {e}"
+        return self._generate(prompt)
 
 # Global analyzer instance
 analyzer = GeminiAnalyzer()

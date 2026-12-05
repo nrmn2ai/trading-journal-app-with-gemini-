@@ -110,7 +110,7 @@ flet build linux
 
 ## Requirements
 
-- Python 3.8+
+- Python 3.11+
 - Google Generative AI API key (for AI features)
 
 ## Troubleshooting
