@@ -33,7 +33,8 @@ class Trade:
             self.pnl = (self.exit_price - self.entry_price) * self.quantity
         else:  # SELL (short)
             self.pnl = (self.entry_price - self.exit_price) * self.quantity
-        if self.entry_price > 0:
+        self.pnl_percent = 0.0
+        if self.entry_price > 0 and self.quantity:
             self.pnl_percent = (self.pnl / (self.entry_price * self.quantity)) * 100
 
     def to_dict(self):
